@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+
+  <meta name="theme-color" content="#040714">
+
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <title>Auralink</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="preconnect"
+    href="https://fonts.googleapis.com">
+
+  <link rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+
+</head>
+
+<body>
+
+  <!-- BACKGROUND -->
+
+  <div class="bg-blur blur1"></div>
+  <div class="bg-blur blur2"></div>
+
+  <!-- =========================
+       SETUP SCREEN
+  ========================== -->
+
+  <div class="setup-screen active"
+    id="setupScreen">
+
+    <div class="setup-card">
+
+      <h1 class="logo">
+        💫 Auralink
+      </h1>
+
+      <p class="subtitle">
+        Talk to anyone, anywhere ✨
+      </p>
+
+      <!-- AVATAR (tap to upload a photo) -->
+
+      <div class="avatar-wrap">
+
+        <div class="avatar"
+          id="avatar">
+          A
+        </div>
+
+        <div class="avatar-cam-badge"
+          id="avatarCamBadge">
+          📷
+        </div>
+
+      </div>
+
+      <input type="file"
+        id="avatarInput"
+        accept="image/*"
+        class="hidden-file-input">
+
+      <p class="avatar-hint">
+        Tap the avatar to add a photo
+      </p>
+
+      <!-- NAME -->
+
+      <input type="text"
+        id="username"
+        placeholder="Enter your name"
+        maxlength="15">
+
+      <!-- SETUP ERROR (shown if name is already taken) -->
+
+      <p class="setup-error hidden"
+        id="setupError">
+      </p>
+
+      <!-- COLORS -->
+
+      <div class="color-title">
+        Choose Color
+      </div>
+
+      <div class="colors">
+
+        <div class="color active"
+          style="background:#4a6cf7"
+          data-color="#4a6cf7">
+        </div>
+
+        <div class="color"
+          style="background:#00d2ff"
+          data-color="#00d2ff">
+        </div>
+
+        <div class="color"
+          style="background:#00c896"
+          data-color="#00c896">
+        </div>
+
+        <div class="color"
+          style="background:#ff4d6d"
+          data-color="#ff4d6d">
+        </div>
+
+        <div class="color"
+          style="background:#ff9800"
+          data-color="#ff9800">
+        </div>
+
+      </div>
+
+      <!-- BUTTON -->
+
+      <button id="startBtn">
+        Save & Start Chat 🚀
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- =========================
+       CHAT SCREEN
+  ========================== -->
+
+  <div class="app-shell"
+    id="appShell">
+
+    <!-- DESKTOP SIDEBAR (WhatsApp-Web style, laptop/desktop only) -->
+
+    <aside class="desktop-sidebar"
+      id="desktopSidebar">
+
+      <div class="sidebar-header">
+
+        <div class="sidebar-brand">
+          💫 Auralink
+        </div>
+
+        <button id="desktopSettingsBtn"
+          title="Profile & Settings">
+          ⚙️
+        </button>
+
+      </div>
+
+      <div class="sidebar-my-profile"
+        id="sidebarMyProfile">
+
+        <div class="sidebar-my-avatar"
+          id="sidebarMyAvatar">
+          A
+        </div>
+
+        <div>
+
+          <div class="sidebar-my-name"
+            id="sidebarMyName">
+            You
+          </div>
+
+          <div class="sidebar-my-sub">
+            Your account
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="sidebar-online-count"
+        id="sidebarOnlineCount">
+        🟢 0 people online
+      </div>
+
+      <div class="sidebar-online-list"
+        id="onlineListDesktop">
+      </div>
+
+    </aside>
+
+  <div class="chat-screen"
+    id="chatScreen">
+
+    <!-- HEADER -->
+
+    <header class="chat-header">
+
+      <div class="left">
+
+        <div class="profile-circle"
+          id="myProfile">
+          A
+        </div>
+
+        <div>
+
+          <h2>
+            💫 Auralink
+          </h2>
+
+          <span id="onlineCount">
+            🟢 0 online now
+          </span>
+
+        </div>
+
+      </div>
+
+      <div class="right">
+
+        <button id="themeBtn">
+          🌙
+        </button>
+
+        <button id="menuBtn">
+          👤
+        </button>
+
+      </div>
+
+    </header>
+
+    <!-- CHAT AREA -->
+
+    <div class="chat-area"
+      id="chatArea">
+
+      <!-- TODAY -->
+
+      <div class="today">
+        Today
+      </div>
+
+      <!-- TYPING -->
+
+      <div class="typing-box"
+        id="typingBox">
+
+        <span></span>
+        <span></span>
+        <span></span>
+
+        <p>
+          Rahul typing...
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- ACTIVE CALL BAR -->
+
+    <div class="active-call-bar hidden"
+      id="activeCallBar">
+
+      <div class="call-info">
+
+        <span id="activeCallName">
+          📞 Calling...
+        </span>
+
+        <span class="call-status"
+          id="activeCallStatus">
+          Connecting...
+        </span>
+
+      </div>
+
+      <div class="call-actions">
+
+        <button id="muteCallBtn">
+          🎤
+        </button>
+
+        <button id="endCallBtn"
+          class="end-call">
+          ✕
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- REPLY BOX -->
+
+    <div class="reply-box hidden"
+      id="replyBox">
+
+      <div class="reply-text">
+        ↩ Replying...
+      </div>
+
+      <button id="closeReply">
+        ✕
+      </button>
+
+    </div>
+
+    <!-- EMOJI PANEL -->
+
+    <div class="emoji-panel hidden"
+      id="emojiPanel">
+    </div>
+
+    <!-- INPUT -->
+
+    <div class="input-area">
+
+      <div class="input-pill">
+
+        <!-- IMAGE -->
+
+        <button class="image-btn"
+          title="Send Photo">
+          📸
+        </button>
+
+        <input type="file"
+          id="imageInput"
+          accept="image/*"
+          class="hidden-file-input">
+
+        <!-- EMOJI -->
+
+        <button class="emoji-btn"
+          title="Emoji">
+          😊
+        </button>
+
+        <!-- MESSAGE -->
+
+        <input type="text"
+          id="messageInput"
+          placeholder="Type a message...">
+
+      </div>
+
+      <!-- SEND -->
+
+      <button id="sendBtn">
+        ➤
+      </button>
+
+    </div>
+
+  </div>
+
+  </div>
+
+  <!-- =========================
+       REACTION POPUP (floating)
+  ========================== -->
+
+  <div class="reaction-popup hidden"
+    id="reactionPopup">
+  </div>
+
+  <!-- =========================
+       FEATURES MENU
+  ========================== -->
+
+  <div class="menu-overlay hidden"
+    id="menuOverlay">
+
+    <div class="feature-menu">
+
+      <!-- TOP -->
+
+      <div class="menu-top">
+
+        <h3>
+          ✨ Features
+        </h3>
+
+        <button id="closeMenu">
+          ✕
+        </button>
+
+      </div>
+
+      <!-- MY PROFILE -->
+
+      <div class="profile-edit-card">
+
+        <h4>
+          👤 My Profile
+        </h4>
+
+        <div class="profile-edit-top">
+
+          <div class="menu-avatar-wrap">
+
+            <div class="menu-avatar"
+              id="menuAvatar">
+              A
+            </div>
+
+            <div class="avatar-cam-badge small">
+              📷
+            </div>
+
+          </div>
+
+          <input type="file"
+            id="menuAvatarInput"
+            accept="image/*"
+            class="hidden-file-input">
+
+          <input type="text"
+            id="menuNameInput"
+            placeholder="Your name"
+            maxlength="15">
+
+        </div>
+
+        <p class="setup-error hidden"
+          id="menuProfileError">
+        </p>
+
+        <div class="menu-colors"
+          id="menuColors">
+
+          <div class="menu-color active"
+            style="background:#4a6cf7"
+            data-color="#4a6cf7">
+          </div>
+
+          <div class="menu-color"
+            style="background:#00d2ff"
+            data-color="#00d2ff">
+          </div>
+
+          <div class="menu-color"
+            style="background:#00c896"
+            data-color="#00c896">
+          </div>
+
+          <div class="menu-color"
+            style="background:#ff4d6d"
+            data-color="#ff4d6d">
+          </div>
+
+          <div class="menu-color"
+            style="background:#ff9800"
+            data-color="#ff9800">
+          </div>
+
+        </div>
+
+        <button id="saveProfileBtn">
+          Save Profile
+        </button>
+
+      </div>
+
+      <!-- ONLINE NOW -->
+
+      <div class="online-section">
+
+        <h4>
+          🟢 Who's Online
+        </h4>
+
+        <div class="online-list"
+          id="onlineList">
+        </div>
+
+      </div>
+
+      <!-- SETTINGS -->
+
+      <div class="settings-section">
+
+        <h4>
+          ⚙️ Settings
+        </h4>
+
+        <!-- SOUND TOGGLE -->
+
+        <div class="settings-row">
+
+          <span>
+            🔊 Message Sound
+          </span>
+
+          <label class="switch">
+
+            <input type="checkbox"
+              id="soundToggle"
+              checked>
+
+            <span class="slider"></span>
+
+          </label>
+
+        </div>
+
+        <!-- NOTIFICATION TOGGLE -->
+
+        <div class="settings-row">
+
+          <span>
+            🔔 Desktop Notifications
+          </span>
+
+          <label class="switch">
+
+            <input type="checkbox"
+              id="notifyToggle">
+
+            <span class="slider"></span>
+
+          </label>
+
+        </div>
+
+        <!-- CLEAR CHAT -->
+
+        <button class="settings-btn"
+          id="clearChatBtn">
+          🗑 Clear Chat
+        </button>
+
+        <!-- EXPORT CHAT -->
+
+        <button class="settings-btn"
+          id="exportChatBtn">
+          📤 Export Chat (.txt)
+        </button>
+
+        <!-- COPY INVITE LINK -->
+
+        <button class="settings-btn"
+          id="copyLinkBtn">
+          🔗 Copy Invite Link
+        </button>
+
+        <!-- SWITCH PROFILE -->
+
+        <button class="settings-btn danger"
+          id="switchProfileBtn">
+          🚪 Switch Profile / Logout
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================
+       PRIVATE ENCRYPTED CHAT REQUEST BANNER
+  ========================== -->
+
+  <div class="private-request-banner hidden"
+    id="privateRequestBanner">
+
+    <span id="privateRequestText">
+      🔒 Someone started a private chat
+    </span>
+
+    <button id="openPrivateRequestBtn">
+      Open
+    </button>
+
+    <button id="dismissPrivateRequestBtn">
+      ✕
+    </button>
+
+  </div>
+
+  <!-- =========================
+       PRIVATE ENCRYPTED CHAT (E2E)
+  ========================== -->
+
+  <div class="private-chat-overlay hidden"
+    id="privateChatOverlay">
+
+    <div class="private-chat-box"
+      id="privateChatBox">
+
+      <!-- HEADER -->
+
+      <div class="private-chat-header">
+
+        <button id="closePrivateChat">
+          ←
+        </button>
+
+        <div class="private-chat-user">
+
+          <div class="private-avatar"
+            id="privateAvatar">
+            A
+          </div>
+
+          <div>
+
+            <h3 id="privateChatName">
+              Chat
+            </h3>
+
+            <span class="private-status"
+              id="privateChatStatus">
+              🔒 Establishing secure connection...
+            </span>
+
+          </div>
+
+        </div>
+
+        <button id="privateBgBtn"
+          title="Change Background">
+          🎨
+        </button>
+
+      </div>
+
+      <!-- BACKGROUND PICKER -->
+
+      <div class="bg-picker hidden"
+        id="bgPicker">
+
+        <div class="bg-swatch bg-default active"
+          data-bg="default">
+          <span>Default</span>
+        </div>
+
+        <div class="bg-swatch bg-sunset"
+          data-bg="sunset">
+          <span>Sunset Love</span>
+        </div>
+
+        <div class="bg-swatch bg-galaxy"
+          data-bg="galaxy">
+          <span>Galaxy Dream</span>
+        </div>
+
+        <div class="bg-swatch bg-rose"
+          data-bg="rose">
+          <span>Rose Garden</span>
+        </div>
+
+        <div class="bg-swatch bg-aurora"
+          data-bg="aurora">
+          <span>Aurora</span>
+        </div>
+
+        <div class="bg-swatch bg-hearts"
+          data-bg="hearts">
+          <span>Midnight Hearts</span>
+        </div>
+
+        <div class="bg-swatch bg-golden"
+          data-bg="golden">
+          <span>Golden Hour</span>
+        </div>
+
+        <div class="bg-swatch bg-ocean"
+          data-bg="ocean">
+          <span>Ocean Whisper</span>
+        </div>
+
+      </div>
+
+      <!-- MESSAGES -->
+
+      <div class="private-chat-area"
+        id="privateChatArea">
+
+        <div class="encryption-banner">
+          🔒 Messages here are end-to-end encrypted.
+          Not even the server can read them.
+        </div>
+
+        <div class="private-typing-box"
+          id="privateTypingBox">
+
+          <span></span>
+          <span></span>
+          <span></span>
+
+          <p>typing...</p>
+
+        </div>
+
+      </div>
+
+      <!-- INPUT -->
+
+      <div class="private-input-area">
+
+        <button class="private-image-btn"
+          title="Send Photo">
+          📸
+        </button>
+
+        <input type="file"
+          id="privateImageInput"
+          accept="image/*"
+          class="hidden-file-input">
+
+        <input type="text"
+          id="privateMessageInput"
+          placeholder="Type an encrypted message...">
+
+        <button id="privateSendBtn">
+          ➤
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================
+       EDIT MODAL
+  ========================== -->
+
+  <div class="edit-overlay hidden"
+    id="editOverlay">
+
+    <div class="edit-modal">
+
+      <h3>
+        ✏️ Edit Message
+      </h3>
+
+      <textarea id="editInput">
+      </textarea>
+
+      <div class="edit-buttons">
+
+        <button class="cancel-btn">
+          Cancel
+        </button>
+
+        <button class="save-btn">
+          Save ✓
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================
+       INCOMING CALL MODAL
+  ========================== -->
+
+  <div class="call-modal hidden"
+    id="incomingCallModal">
+
+    <div class="call-modal-card">
+
+      <div class="call-ring">
+        📞
+      </div>
+
+      <h3 id="incomingCallerName">
+        Someone is calling...
+      </h3>
+
+      <div class="call-modal-buttons">
+
+        <button id="rejectCallBtn"
+          class="reject-btn">
+          ✕ Decline
+        </button>
+
+        <button id="acceptCallBtn"
+          class="accept-btn">
+          ✓ Accept
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- TOAST -->
+
+  <div class="toast hidden"
+    id="toast">
+  </div>
+
+  <!-- NOTIFY SOUND -->
+
+  <audio id="notifySound" preload="auto">
+    <source src="data:audio/wav;base64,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" type="audio/wav">
+  </audio>
+
+  <!-- SOCKET -->
+
+  <script src="/socket.io/socket.io.js">
+  </script>
+
+  <!-- SCRIPT -->
+
+  <script src="script.js">
+  </script>
+
+</body>
+
+</html>
