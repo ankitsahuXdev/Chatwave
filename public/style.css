@@ -14,7 +14,7 @@ body{
   height:100%;
   overflow:hidden;
   font-family:'Poppins',sans-serif;
-  background:#040714;
+  background:#0b141a;
   color:white;
 }
 
@@ -238,6 +238,15 @@ body{
    CHAT SCREEN
 ========================= */
 
+.app-shell{
+  position:relative;
+  width:100%;
+  height:100dvh;
+  display:flex;
+  background:#0b141a;
+  overflow:hidden;
+}
+
 .chat-screen{
   position:absolute;
   inset:0;
@@ -248,7 +257,8 @@ body{
   display:none;
   flex-direction:column;
 
-  background:#040714;
+  background:#0b141a;
+  background-image:linear-gradient(rgba(255,255,255,.02), rgba(255,255,255,.02));
 
   z-index:10;
 }
@@ -257,24 +267,28 @@ body{
   display:flex;
 }
 
+.desktop-sidebar{
+  display:none;
+}
+
 /* =========================
    HEADER
 ========================= */
 
 .chat-header{
   width:100%;
-  min-height:82px;
+  min-height:72px;
 
   display:flex;
   justify-content:space-between;
   align-items:center;
 
-  padding:14px 16px;
+  padding:14px 18px;
 
-  background:rgba(7,9,20,.94);
+  background:rgba(15, 27, 33, 0.94);
 
   border-bottom:
-    1px solid rgba(255,255,255,.05);
+    1px solid rgba(255,255,255,.06);
 
   backdrop-filter:blur(16px);
 
@@ -288,29 +302,32 @@ body{
 }
 
 .profile-circle{
-  width:54px;
-  height:54px;
+  width:38px;
+  height:38px;
 
   border-radius:50%;
 
-  background:#4a6cf7;
+  background:linear-gradient(135deg,#7b4dff,#5f6dff);
 
   display:flex;
   justify-content:center;
   align-items:center;
 
-  font-size:21px;
+  font-size:18px;
   font-weight:700;
+  color:#fff;
 }
 
 .left h2{
-  font-size:20px;
+  font-size:22px;
   margin-bottom:2px;
+  color:#f3f5f7;
+  font-weight:600;
 }
 
 .left span{
   font-size:13px;
-  color:#2eff8b;
+  color:#8de1c0;
 }
 
 .right{
@@ -320,16 +337,16 @@ body{
 }
 
 .right button{
-  width:46px;
-  height:46px;
+  width:38px;
+  height:38px;
 
   border:none;
-  border-radius:15px;
+  border-radius:12px;
 
-  background:#171c31;
-  color:white;
+  background:rgba(255,255,255,.04);
+  color:#f0f3f6;
 
-  font-size:19px;
+  font-size:18px;
 
   cursor:pointer;
 
@@ -351,14 +368,15 @@ body{
 
   padding:
     18px
-    14px
+    18px
     120px;
 
   display:flex;
   flex-direction:column;
-  gap:16px;
+  gap:12px;
 
   scroll-behavior:smooth;
+  background:radial-gradient(circle at top, rgba(35,53,62,0.18), transparent 30%), #0b141a;
 }
 
 /* =========================
@@ -381,15 +399,17 @@ body{
 .today{
   margin:auto;
 
-  padding:8px 16px;
+  padding:8px 18px;
 
   border-radius:20px;
 
-  background:#15192d;
+  background:rgba(109, 92, 245, 0.18);
 
-  color:#9ea3b0;
+  color:#d9d3ff;
 
   font-size:13px;
+  font-weight:600;
+  letter-spacing:0.02em;
 }
 
 /* =========================
@@ -398,15 +418,73 @@ body{
 
 .message{
   width:100%;
+  position:relative;
 
   display:flex;
   align-items:flex-end;
 
   gap:10px;
+  margin-bottom:2px;
 }
 
 .message.you{
   justify-content:flex-end;
+}
+
+.message-menu{
+  position:fixed;
+  z-index:1300;
+  min-width:220px;
+  background:#18252d;
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;
+  box-shadow:0 18px 36px rgba(0,0,0,.35);
+  padding:10px 8px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.message-menu.hidden{
+  display:none;
+}
+
+.message-menu button{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:none;
+  background:transparent;
+  color:#e9edef;
+  text-align:left;
+  padding:10px 12px;
+  border-radius:10px;
+  font-size:15px;
+  cursor:pointer;
+}
+
+.message-menu button:hover{
+  background:rgba(255,255,255,.06);
+}
+
+.message-options-btn{
+  width:32px;
+  height:32px;
+  border:none;
+  border-radius:10px;
+  background:rgba(255,255,255,.05);
+  color:#e9edef;
+  font-size:18px;
+  cursor:pointer;
+  margin-left:auto;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.message-options-btn:active{
+  transform:scale(.96);
 }
 
 /* =========================
@@ -433,30 +511,32 @@ body{
 ========================= */
 
 .bubble{
-  max-width:78%;
+  max-width:420px;
+  min-width:120px;
 
-  background:#15192d;
+  background:#262f36;
 
-  border-radius:22px;
+  border-radius:18px 18px 18px 6px;
 
-  padding:14px;
+  padding:14px 14px 12px;
 
-  border:
-    1px solid rgba(255,255,255,.04);
+  border:none;
 
   animation:fadeUp .25s ease;
+  box-shadow:0 4px 14px rgba(0,0,0,.12);
 }
 
 .message.you .bubble{
   background:linear-gradient(
     135deg,
-    #4a6cf7,
-    #9563ff
+    #6d5efc,
+    #6b78ff
   );
+  border-radius:18px 18px 6px 18px;
 }
 
 .bubble h4{
-  color:#ff7b95;
+  color:#dcdcff;
   font-size:15px;
   margin-bottom:6px;
 }
@@ -465,6 +545,13 @@ body{
   font-size:15px;
   line-height:1.5;
   word-wrap:break-word;
+  color:#edf4fb;
+}
+
+.message.you .bubble p,
+.message.you .bubble .msg-bottom,
+.message.you .reply-preview{
+  color:#f5f7ff;
 }
 
 /* =========================
@@ -475,6 +562,9 @@ body{
   margin-top:12px;
   display:flex;
   justify-content:flex-end;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
 }
 
 .msg-actions button{
@@ -506,9 +596,10 @@ body{
 
   gap:10px;
 
-  font-size:12px;
+  font-size:11px;
 
-  color:#d6d6d6;
+  color:#c9d2d9;
+  opacity:0.9;
 }
 
 .reactions{
@@ -529,9 +620,9 @@ body{
 ========================= */
 
 .reply-preview{
-  background:rgba(0,0,0,.18);
+  background:rgba(255,255,255,.04);
 
-  border-left:3px solid #00ff99;
+  border-left:3px solid #8de1c0;
 
   padding:8px 10px;
 
@@ -539,7 +630,8 @@ body{
 
   margin-bottom:10px;
 
-  font-size:13px;
+  font-size:12.5px;
+  color:#e9edef;
 }
 
 /* =========================
@@ -641,14 +733,15 @@ body{
 
   width:100%;
 
-  min-height:84px;
+  min-height:88px;
 
-  padding:12px 14px 20px;
+  /* include device safe area (iPhone notch/home indicator) */
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
 
-  background:rgba(7,9,20,.96);
+  background:rgba(17, 27, 33, 0.99);
 
   border-top:
-    1px solid rgba(255,255,255,.05);
+    1px solid rgba(255,255,255,.06);
 
   backdrop-filter:blur(14px);
 
@@ -656,6 +749,23 @@ body{
   align-items:center;
 
   gap:10px;
+}
+
+/* make the input pill take available space and align controls */
+.input-pill{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:1;
+  background:rgba(46, 58, 66, 0.8);
+  border-radius:18px;
+  padding:6px 10px;
+}
+
+/* ensure input inside the pill grows while buttons keep fixed size */
+.input-pill input{
+  flex:1;
+  height:56px;
 }
 
 /* =========================
@@ -672,7 +782,7 @@ body{
 
   border-radius:18px;
 
-  background:#171c31;
+  background:transparent;
   color:white;
 
   padding:0 18px;
@@ -685,15 +795,15 @@ body{
 ========================= */
 
 .image-btn{
-  width:52px;
-  height:52px;
+  width:46px;
+  height:46px;
 
   border:none;
 
-  border-radius:16px;
+  border-radius:13px;
 
-  background:#171c31;
-  color:white;
+  background:transparent;
+  color:#dfeaf6;
 
   font-size:20px;
 
@@ -705,33 +815,76 @@ body{
 ========================= */
 
 #sendBtn{
-  width:56px;
-  height:56px;
+  width:52px;
+  height:52px;
 
   border:none;
 
-  border-radius:18px;
+  border-radius:16px;
 
   background:linear-gradient(
     135deg,
-    #4a6cf7,
-    #14b8a6
+    #00b57a,
+    #2dd4bf
   );
 
   color:white;
 
-  font-size:22px;
+  font-size:20px;
 
   cursor:pointer;
 
   box-shadow:
-    0 10px 25px rgba(74,108,247,.35);
+    0 10px 25px rgba(45,212,191,.35);
 }
 
 #sendBtn:active{
   transform:scale(.94);
 }
 
+#sendBtn[disabled], #sendBtn.disabled{
+  opacity:0.5;
+  cursor:default;
+  transform:none;
+  box-shadow:none;
+}
+
+/* connection status badge in header */
+.conn-status{
+  display:inline-block;
+  font-size:13px;
+  color:#9ca3b7;
+  margin-left:8px;
+  padding:6px 10px;
+  border-radius:12px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.03);
+}
+
+.conn-status.online{
+  color:#00ff88;
+  border-color:rgba(0,255,136,0.06);
+  background:rgba(0,255,136,0.02);
+}
+
+.conn-status.offline{
+  color:#ff7b95;
+  border-color:rgba(255,100,120,0.06);
+  background:rgba(255,100,120,0.02);
+}
+
+/* copy button */
+.copy-btn{
+  border:none;
+  background:rgba(255,255,255,0.04);
+  color:white;
+  padding:6px 10px;
+  border-radius:10px;
+  cursor:pointer;
+  margin-left:6px;
+  font-size:13px;
+}
+.copy-btn:active{transform:scale(.96);}
 /* =========================
    FEATURES MENU
 ========================= */
@@ -1029,7 +1182,40 @@ body.light .today{
     max-width:none;
   }
 
-}
+  /* Mobile adjustments for input/send layout */
+  .chat-area{
+    padding:18px 14px 160px; /* more bottom space for mobile input and safe area */
+  }
+
+  .input-area{
+    min-height:72px;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    gap:8px;
+  }
+
+  .input-pill input,
+  .input-area input{
+    height:48px;
+    font-size:15px;
+    border-radius:14px;
+  }
+
+  /* shrink accessory buttons slightly on small screens */
+  .image-btn,
+  .emoji-btn{
+    width:44px;
+    height:44px;
+    border-radius:12px;
+    font-size:18px;
+  }
+
+  #sendBtn{
+    width:48px;
+    height:48px;
+    border-radius:12px;
+    font-size:20px;
+  }
+n}
 /* =========================
    HIDDEN FILE INPUT
 ========================= */
@@ -1063,12 +1249,13 @@ body.light .today{
 }
 
 .system-bubble{
-  background:rgba(255,255,255,.06);
-  color:#9ca3b7;
+  background:rgba(123, 77, 255, 0.14);
+  color:#dfe2ff;
   padding:8px 16px;
   border-radius:20px;
   font-size:12.5px;
   text-align:center;
+  border:1px solid rgba(123, 77, 255, 0.25);
 }
 
 /* =========================
@@ -1196,15 +1383,15 @@ body.light .today{
 ========================= */
 
 .emoji-btn{
-  width:52px;
-  height:52px;
+  width:46px;
+  height:46px;
 
   border:none;
 
-  border-radius:16px;
+  border-radius:13px;
 
-  background:#171c31;
-  color:white;
+  background:transparent;
+  color:#dfeaf6;
 
   font-size:20px;
 
@@ -1811,18 +1998,18 @@ body.light .toast{
 #saveProfileBtn,
 #privateSendBtn{
   position:relative;
-  box-shadow:0 0 0 rgba(74,108,247,.5);
+  box-shadow:0 0 0 rgba(0,168,132,.35);
   animation: glowPulse 2.6s ease-in-out infinite;
 }
 
 @keyframes glowPulse{
 
   0%,100%{
-    box-shadow:0 0 8px rgba(74,108,247,.35);
+    box-shadow:0 0 8px rgba(0,168,132,.35);
   }
 
   50%{
-    box-shadow:0 0 22px rgba(74,108,247,.75);
+    box-shadow:0 0 22px rgba(0,168,132,.75);
   }
 
 }

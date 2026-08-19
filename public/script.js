@@ -86,6 +86,10 @@ document.getElementById("onlineList");
 const reactionPopup =
 document.getElementById("reactionPopup");
 
+const messageMenu = document.createElement("div");
+messageMenu.className = "message-menu hidden";
+document.body.appendChild(messageMenu);
+
 // AVATAR / PROFILE PHOTO ELEMENTS
 
 const avatarInput =
@@ -518,6 +522,12 @@ socket.on(
 
   chatScreen.classList.add("active");
 
+  // mark connection
+  updateConnectionStatus(true);
+
+  // focus input
+  setTimeout(() => { messageInput.focus(); }, 60);
+
 });
 
 socket.on(
@@ -627,14 +637,10 @@ function generateId(){
 // ==========================
 
 function sendMessage(){
-
-  const text =
-  messageInput.value.trim();
-
+  const text = messageInput.value.trim();
   if(text === "") return;
 
   const data = {
-
     id: generateId(),
     type: "text",
     name: username,
@@ -643,25 +649,74 @@ function sendMessage(){
     text: text,
     time: getTime(),
     reply: replyTo
-
   };
 
-  socket.emit(
-    "send-message",
-    data
-  );
+  socket.emit("send-message", data);
+
+  // save locally (persist chat on this device)
+  try{
+    saveMessageToLocal(data);
+  }catch(err){}
 
   messageInput.value = "";
-
   replyTo = null;
-
-  replyBox.classList.add(
-    "hidden"
-  );
-
+  replyBox.classList.add("hidden");
   emojiPanel.classList.add("hidden");
 
+  // update send button state
+  toggleSendEnabled();
 }
+
+
+// helper: save to localStorage
+function saveMessageToLocal(msg){
+  try{
+    const key = 'chatwave-local-messages';
+    const raw = localStorage.getItem(key);
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.push(msg);
+    localStorage.setItem(key, JSON.stringify(arr));
+  }catch(err){ }
+}
+
+// helper: load from localStorage and render
+function loadLocalMessages(){
+  try{
+    const key = 'chatwave-local-messages';
+    const raw = localStorage.getItem(key);
+    const arr = raw ? JSON.parse(raw) : [];
+    arr.forEach(m => createMessage(m));
+  }catch(err){ }
+}
+
+// helper: clear local messages
+function clearLocalMessages(){
+  try{ localStorage.removeItem('chatwave-local-messages'); }catch(err){}
+}
+
+// enable/disable send button based on input
+function toggleSendEnabled(){
+  const has = messageInput.value.trim().length > 0;
+  sendBtn.disabled = !has;
+  if(!has) sendBtn.classList.add('disabled'); else sendBtn.classList.remove('disabled');
+}
+
+// connection status UI
+function updateConnectionStatus(connected){
+  const el = document.getElementById('connStatus');
+  if(!el) return;
+  if(connected){ el.innerText = '● Online'; el.classList.add('online'); el.classList.remove('offline'); }
+  else{ el.innerText = '● Disconnected'; el.classList.remove('online'); el.classList.add('offline'); }
+}
+
+// initialize send button state
+toggleSendEnabled();
+
+// load local messages at start
+loadLocalMessages();
+
+// auto-focus message input when chat screen active
+if(chatScreen.classList.contains('active')) messageInput.focus();
 
 // ==========================
 // SEND BUTTON
@@ -698,16 +753,26 @@ socket.on(
 
   createMessage(data);
 
+  // persist locally
+  try{ saveMessageToLocal(data); }catch(err){}
+
   // play sound + notify if not my own message
-
   if(data.name !== username && data.name !== "System"){
-
     playNotifySound();
-
     showDesktopNotification(data);
-
   }
 
+});
+
+// connection lifecycle handlers
+socket.on('connect', () => {
+  updateConnectionStatus(true);
+  showToast('Connected');
+});
+
+socket.on('disconnect', () => {
+  updateConnectionStatus(false);
+  showToast('Disconnected');
 });
 
 // ==========================
@@ -763,7 +828,7 @@ function showDesktopNotification(data){
       {
 
         body: body,
-        tag: "auralink"
+        tag: "chatwave"
 
       }
     );
@@ -862,298 +927,222 @@ function renderReactions(msgEl, messageId, reactions){
 
 function createMessage(data){
 
-  const message =
-  document.createElement("div");
-
+  const message = document.createElement("div");
   message.classList.add("message");
-
   message.dataset.id = data.id;
-
   messageElements[data.id] = message;
 
-  // MY MESSAGE
-
+  // mark mine
   if(data.name === username){
-
     message.classList.add("you");
-
   }
 
-  // REPLY HTML
-
+  // reply preview
   let replyHTML = "";
-
   if(data.reply){
-
     replyHTML = `
       <div class="reply-preview">
         ↩ ${escapeHTML(data.reply)}
       </div>
     `;
-
   }
 
-  // BODY CONTENT (text or image)
-
+  // body  
   let bodyHTML = "";
-
   if(data.type === "image" && data.image){
-
     bodyHTML = `
-      <img class="chat-image"
-        src="${data.image}"
-        alt="photo">
+      <img class="chat-image" src="${data.image}" alt="photo">
     `;
-
   }else{
-
     bodyHTML = `
-      <p class="message-text">
-        ${escapeHTML(data.text || "")}
-      </p>
+      <p class="message-text">${escapeHTML(data.text || "")}</p>
     `;
-
   }
 
-  // SYSTEM MESSAGE (centered, no actions)
-
+  // system message
   if(data.name === "System"){
-
     message.classList.add("system-msg");
-
     message.innerHTML = `
-      <div class="system-bubble">
-        ${escapeHTML(data.text)}
-      </div>
+      <div class="system-bubble">${escapeHTML(data.text)}</div>
     `;
-
     chatArea.appendChild(message);
-
     chatArea.appendChild(typingBox);
-
-    chatArea.scrollTop =
-    chatArea.scrollHeight;
-
+    chatArea.scrollTop = chatArea.scrollHeight;
     return;
-
   }
 
-  // OTHER USER
-
+  // other / mine templates (include copy button)
   if(data.name !== username){
-
-    const avatarHTML =
-    data.avatar
-    ? `<div class="msg-avatar"
-        style="background-image:url(${data.avatar});background-size:cover;background-position:center;">
-       </div>`
-    : `<div class="msg-avatar"
-        style="background:${data.color}">
-        ${data.name[0].toUpperCase()}
-       </div>`;
+    const avatarHTML = data.avatar
+      ? `<div class="msg-avatar" style="background-image:url(${data.avatar});background-size:cover;background-position:center;"></div>`
+      : `<div class="msg-avatar" style="background:${data.color}">${data.name[0].toUpperCase()}</div>`;
 
     message.innerHTML = `
-
       ${avatarHTML}
-
       <div class="bubble">
-
-        <h4>${escapeHTML(data.name)}</h4>
-
+        <div class="msg-header-row" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <h4>${escapeHTML(data.name)}</h4>
+          <button class="message-options-btn" data-message-id="${data.id}" aria-label="More options">⋯</button>
+        </div>
         ${replyHTML}
-
         ${bodyHTML}
-
-        <div class="msg-actions">
-
-          <button class="react-btn">
-            😊 React
-          </button>
-
-          <button class="reply-btn">
-            Reply
-          </button>
-
-        </div>
-
         <div class="msg-bottom">
-
-          <span>
-            ${data.time}
-          </span>
-
+          <span>${data.time}</span>
         </div>
-
         <div class="reactions"></div>
-
       </div>
-
     `;
-
   }else{
-
-    // MY MESSAGE
-
     message.innerHTML = `
-
       <div class="bubble">
-
+        <div class="msg-header-row" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="flex:1"></div>
+          <button class="message-options-btn" data-message-id="${data.id}" aria-label="More options">⋯</button>
+        </div>
         ${replyHTML}
-
         ${bodyHTML}
-
-        <div class="msg-actions">
-
-          <button class="react-btn">
-            😊 React
-          </button>
-
-          ${data.type === "image" ? "" : `
-          <button class="edit-btn">
-            Edit
-          </button>
-          `}
-
-          <button class="delete-btn">
-            Delete
-          </button>
-
-        </div>
-
         <div class="msg-bottom">
-
-          <span>
-            ${data.time}
-          </span>
-
-          <span class="ticks">
-            ✓✓
-          </span>
-
+          <span>${data.time}</span>
+          <span class="ticks">✓✓</span>
         </div>
-
         <div class="reactions"></div>
-
       </div>
-
     `;
-
   }
 
-  // APPEND
-
+  // append + scroll
   chatArea.appendChild(message);
-
-  // TYPING BOX BOTTOM
-
   chatArea.appendChild(typingBox);
+  chatArea.scrollTop = chatArea.scrollHeight;
 
-  // AUTO SCROLL
+  // message option button (three dots menu)
+  const optionBtn = message.querySelector(".message-options-btn");
+  if(optionBtn){
+    optionBtn.addEventListener("click", (e) => {
+      openMessageMenu(e, data, message);
+    });
+  }
 
-  chatArea.scrollTop =
-  chatArea.scrollHeight;
-
-  // ==========================
-  // REPLY BUTTON
-  // ==========================
-
-  const replyBtn =
-  message.querySelector(".reply-btn");
-
+  // reply button
+  const replyBtn = message.querySelector(".reply-btn");
   if(replyBtn){
-
-    replyBtn.addEventListener(
-    "click",
-    () => {
-
-      replyTo = data.type === "image"
-      ? "📷 Photo"
-      : data.text;
-
-      replyBox.classList.remove(
-        "hidden"
-      );
-
-      document.querySelector(
-        ".reply-text"
-      ).innerText =
-      "↩ Replying to " +
-      data.name;
-
+    replyBtn.addEventListener("click", () => {
+      replyTo = data.type === "image" ? "📷 Photo" : data.text;
+      replyBox.classList.remove("hidden");
+      document.querySelector(".reply-text").innerText = "↩ Replying to " + data.name;
     });
-
   }
 
-  // ==========================
-  // REACT BUTTON
-  // ==========================
-
-  const reactBtn =
-  message.querySelector(".react-btn");
-
+  // react button
+  const reactBtn = message.querySelector(".react-btn");
   if(reactBtn){
-
-    reactBtn.addEventListener(
-    "click",
-    (e) => {
-
-      openReactionPopup(e, data.id);
-
-    });
-
+    reactBtn.addEventListener("click", (e) => { openReactionPopup(e, data.id); });
   }
 
-  // ==========================
-  // EDIT BUTTON
-  // ==========================
-
-  const editBtn =
-  message.querySelector(".edit-btn");
-
+  // edit button
+  const editBtn = message.querySelector(".edit-btn");
   if(editBtn){
-
-    editBtn.addEventListener(
-    "click",
-    () => {
-
-      currentEditText =
-      message.querySelector(
-        ".message-text"
-      );
-
-      editInput.value =
-      currentEditText.innerText.trim();
-
-      editOverlay.classList.remove(
-        "hidden"
-      );
-
+    editBtn.addEventListener("click", () => {
+      currentEditText = message.querySelector(".message-text");
+      editInput.value = currentEditText.innerText.trim();
+      editOverlay.classList.remove("hidden");
     });
-
   }
 
-  // ==========================
-  // DELETE BUTTON
-  // ==========================
-
-  const deleteBtn =
-  message.querySelector(".delete-btn");
-
+  // delete button
+  const deleteBtn = message.querySelector(".delete-btn");
   if(deleteBtn){
-
-    deleteBtn.addEventListener(
-    "click",
-    () => {
-
+    deleteBtn.addEventListener("click", () => {
       message.remove();
-
       delete messageElements[data.id];
-
     });
+  }
 
+  // copy button
+  const copyBtn = message.querySelector(".copy-btn");
+  if(copyBtn){
+    copyBtn.addEventListener("click", async () => {
+      try{
+        const imgEl = message.querySelector('.chat-image');
+        const textEl = message.querySelector('.message-text');
+        const content = imgEl ? '[Photo]' : (textEl ? textEl.innerText.trim() : '');
+        await navigator.clipboard.writeText(content);
+        showToast('Copied to clipboard');
+      }catch(err){
+        showToast('Copy failed');
+      }
+    });
   }
 
 }
+
+function openMessageMenu(e, data, messageEl){
+  const rect = e.currentTarget.getBoundingClientRect();
+  messageMenu.innerHTML = `
+    ${data.name === username ? '' : '<button data-menu-action="react"><span>😊</span> React</button>'}
+    ${data.name === username ? '' : '<button data-menu-action="reply"><span>↩</span> Reply</button>'}
+    ${data.name === username && data.type !== "image" ? '<button data-menu-action="edit"><span>✎</span> Edit</button>' : ''}
+    ${data.name === username ? '<button data-menu-action="delete"><span>🗑</span> Delete</button>' : ''}
+  `;
+
+  messageMenu.classList.remove("hidden");
+  messageMenu.style.left = Math.min(rect.left, window.innerWidth - 240) + "px";
+  messageMenu.style.top = Math.max(12, rect.top - 12) + "px";
+
+  messageMenu.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const action = btn.dataset.menuAction;
+
+      if(action === "react"){
+        messageMenu.classList.add("hidden");
+        openReactionPopup({ target: e.currentTarget }, data.id);
+        return;
+      }
+
+      if(action === "reply"){
+        replyTo = data.type === "image" ? "📷 Photo" : data.text;
+        replyBox.classList.remove("hidden");
+        document.querySelector(".reply-text").innerText = "↩ Replying to " + data.name;
+        messageMenu.classList.add("hidden");
+        return;
+      }
+
+      if(action === "copy"){
+        const imgEl = messageEl.querySelector('.chat-image');
+        const textEl = messageEl.querySelector('.message-text');
+        const content = imgEl ? '[Photo]' : (textEl ? textEl.innerText.trim() : '');
+        try {
+          await navigator.clipboard.writeText(content);
+          showToast('Copied to clipboard');
+        } catch (err) {
+          showToast('Copy failed');
+        }
+        messageMenu.classList.add("hidden");
+        return;
+      }
+
+      if(action === "edit"){
+        currentEditText = messageEl.querySelector(".message-text");
+        editInput.value = currentEditText.innerText.trim();
+        editOverlay.classList.remove("hidden");
+        messageMenu.classList.add("hidden");
+        return;
+      }
+
+      if(action === "delete"){
+        messageEl.remove();
+        delete messageElements[data.id];
+        messageMenu.classList.add("hidden");
+      }
+    });
+  });
+}
+
+document.addEventListener("click", (event) => {
+  if(!event.target.closest(".message-options-btn") && !event.target.closest(".message-menu")){
+    messageMenu.classList.add("hidden");
+  }
+});
 
 // ==========================
 // ESCAPE HTML (safety)
@@ -1358,11 +1347,13 @@ let typingTimeout;
 messageInput.addEventListener(
 "input",
 () => {
-
+  // typing indicator + enable/disable send
   socket.emit(
     "typing",
     username
   );
+
+  toggleSendEnabled();
 
   clearTimeout(typingTimeout);
 
@@ -2471,28 +2462,15 @@ const clearChatBtn =
 document.getElementById("clearChatBtn");
 
 clearChatBtn.addEventListener("click", () => {
-
-  const ok = confirm(
-
+  const ok = confirm(
     "Clear chat on your screen? (This won't delete it for others)"
-
   );
-
   if(!ok) return;
-
-  const allMessages =
-  chatArea.querySelectorAll(".message");
-
-  allMessages.forEach(m => m.remove());
-
-  for(const key in messageElements){
-
-    delete messageElements[key];
-
-  }
-
+  const allMessages = chatArea.querySelectorAll(".message");  allMessages.forEach(m => m.remove());
+  for(const key in messageElements){ delete messageElements[key]; }
+  // clear persisted local messages as well
+  clearLocalMessages();
   showToast("Chat cleared 🗑");
-
 });
 
 // ==========================================================
@@ -2517,7 +2495,7 @@ exportChatBtn.addEventListener("click", () => {
 
   let lines = [];
 
-  lines.push("Auralink Chat Export");
+  lines.push("ChatWave Chat Export");
   lines.push("Exported: " + new Date().toLocaleString());
   lines.push("======================================");
 
@@ -2575,7 +2553,7 @@ exportChatBtn.addEventListener("click", () => {
   a.href = url;
 
   a.download =
-  "auralink-chat-" +
+  "chatwave-chat-" +
   new Date().toISOString().slice(0, 10) +
   ".txt";
 

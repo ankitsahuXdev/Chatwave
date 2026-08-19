@@ -655,7 +655,7 @@ server.listen(PORT, () => {
 
   console.log(`
 ======================================
-🚀 Auralink Server Running
+🚀 ChatWave Server Running
 🌐 http://localhost:${PORT}
 ======================================
   `);
